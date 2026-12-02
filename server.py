@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from src.integrity import WatchdogDaemon
 from src.openclaw import OpenClawEngine
+from src.version import SOURCE_VERSION
 
 
 class ActionRequest(BaseModel):
@@ -60,7 +61,7 @@ def create_app(
     )
     token_env = str(api_cfg.get("token_env", "OPENCLAW_API_TOKEN"))
 
-    app = FastAPI(title="OpenClaw", version=str(engine.config.get("version", "3.1.0")))
+    app = FastAPI(title="OpenClaw", version=str(engine.config.get("version", SOURCE_VERSION)))
     app.state.engine = engine
     app.state.daemon = daemon
     app.state.require_token = token_required
