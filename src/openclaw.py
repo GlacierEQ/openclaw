@@ -19,6 +19,7 @@ try:
         choose_backend,
     )
     from .audit_ledger import AuditLedger, redact_value, safe_target
+    from .version import SOURCE_VERSION
 except (
     ImportError
 ):  # compatibility when imported as top-level module via PYTHONPATH=src
@@ -31,8 +32,12 @@ except (
         choose_backend,
     )
     from src.audit_ledger import AuditLedger, redact_value, safe_target
+    from src.version import SOURCE_VERSION
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "OPENCLAW_CONFIG.json"
+
+# Major.minor of the canonical version; the full version rides in config.
+DEFAULT_AGENT_ID = f"openclaw-v{'.'.join(SOURCE_VERSION.split('.')[:2])}"
 
 
 class OpenClawEngine:
@@ -45,7 +50,7 @@ class OpenClawEngine:
 
     def __init__(
         self,
-        agent_id: str = "openclaw-v3.1",
+        agent_id: str = DEFAULT_AGENT_ID,
         config_file: Optional[Path] = None,
         *,
         backend: Optional[ActionBackend] = None,
@@ -79,8 +84,8 @@ class OpenClawEngine:
             except (OSError, ValueError):
                 pass
         return {
-            "version": "3.1.0",
-            "openclaw_version": "3.1.0",
+            "version": SOURCE_VERSION,
+            "openclaw_version": SOURCE_VERSION,
             "policy_governor": {
                 "allowed_action_types": [
                     "click",
@@ -268,7 +273,7 @@ class OpenClawEngine:
             "status": status,
             "executed": bool(result.executed),
             "openclaw_version": self.config.get(
-                "openclaw_version", self.config.get("version", "3.1.0")
+                "openclaw_version", self.config.get("version", SOURCE_VERSION)
             ),
             "backend": result.backend,
             "event": event,
@@ -297,7 +302,7 @@ class OpenClawEngine:
         verification = self.verify_audit_trail()
         return {
             "status": "healthy" if verification.get("ok") else "degraded",
-            "version": self.config.get("version", "3.1.0"),
+            "version": self.config.get("version", SOURCE_VERSION),
             "agent_id": self.agent_id,
             "backend": self.backend.name,
             "backend_available": self.backend.available(),
